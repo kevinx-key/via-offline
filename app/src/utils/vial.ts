@@ -9,7 +9,7 @@
  * 协议（vial-qmk `quantum/vial.c`）：
  *   [0xFE, 0x00]                    GET_KEYBOARD_ID → 回 8 字节 id（小端）
  *   [0xFE, 0x01]                    GET_SIZE        → 回 4 字节定义长度（小端）
- *   [0xFE, 0x02, page_lo, page_hi]  GET_DEFINITION  → 回本页长度 + 28 字节内容
+ *   [0xFE, 0x02, page_lo, page_hi]  GET_DEFINITION  → 回本页长度 + 27 字节内容（REPORT 32 − 5 字节头）
  *
  * 报文体固定 32 字节；本 shim 的 `write()` 第一项是 reportId（内部会剥掉），
  * 所以统一发 0x00，紧随其后的 32 字节才是 payload。
@@ -74,8 +74,8 @@ const buildFrame = (sub: number, ...args: number[]): number[] => {
 };
 
 /**
- * 发一帧并等回包。应答首字节是 reportId(0)，接着 0xFE + sub，
- * 按此校验避免把 LED/其它回包当成应答。
+ * 发一帧并等回包。应答首字节就是 0xFE（WebHID 的 inputreport 不含 reportId），
+ * 接着是 sub，按此校验避免把 LED/其它回包当成应答。
  */
 const transact = async (
   device: VialTransport,
