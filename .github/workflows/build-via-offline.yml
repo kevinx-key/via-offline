@@ -60,7 +60,7 @@ jobs:
       - name: Build launcher (Rust) and pack single-file exe
         run: |
           cargo build --release --manifest-path launcher/Cargo.toml
-          $version = (Get-Content app/out/win-unpacked/resources/app/package.json | ConvertFrom-Json).version
+          $version = (Get-Content app/package.json | ConvertFrom-Json).version
           launcher/target/release/via-pack.exe --dir app/out/win-unpacked --out "app/out/VIA-Offline-KS-$version-win64.exe"
         shell: pwsh
 
