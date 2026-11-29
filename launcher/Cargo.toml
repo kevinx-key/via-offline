@@ -1,6 +1,6 @@
 [package]
 name = "via-launcher"
-version = "1.2.0"
+version = "1.2.2"
 edition = "2021"
 description = "Single-file launcher for VIA-Offline-KS: extracts the app once, then starts it"
 license = "GPL-3.0"
