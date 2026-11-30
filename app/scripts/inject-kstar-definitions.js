@@ -1,0 +1,108 @@
+#!/usr/bin/env node
+/**
+ * 注入 K-STAR 自有键盘定义到 via-keyboards 生成的 definitions 目录。
+ *
+ * 为什么需要这个脚本：
+ *   `npm run build` 的第一步是 `build:kbs`，它用 npm 包 `via-keyboards`
+ *   把全世界的键盘定义重新生成到 public/definitions，**会覆盖本地改动**。
+ *   所以自有键盘不能直接改 public/definitions，必须在这里构建后注入。
+ *
+ * 数据来源：static-definitions/*.json（已提交进仓库，不受 .gitignore 影响）
+ *
+ * 由 package.json 的 build 脚本在 build:kbs 之后、vite build 之前调用。
+ */
+
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const SRC_DIR = path.join(ROOT, 'static-definitions');
+const DEF_DIR = path.join(ROOT, 'public', 'definitions');
+
+function log(msg) {
+  console.log(`[inject-kstar] ${msg}`);
+}
+
+if (!fs.existsSync(SRC_DIR)) {
+  log('static-definitions 不存在，跳过');
+  process.exit(0);
+}
+
+if (!fs.existsSync(DEF_DIR)) {
+  log('public/definitions 不存在（build:kbs 未跑？），跳过');
+  process.exit(0);
+}
+
+const files = fs.readdirSync(SRC_DIR).filter((f) => f.endsWith('.json'));
+if (!files.length) {
+  log('static-definitions 里没有 json，跳过');
+  process.exit(0);
+}
+
+const injectedVps = [];
+const injectedNames = [];
+
+for (const f of files) {
+  const full = path.join(SRC_DIR, f);
+  let def;
+  try {
+    def = JSON.parse(fs.readFileSync(full, 'utf8'));
+  } catch (e) {
+    log(`跳过 ${f}：JSON 解析失败 ${e.message}`);
+    continue;
+  }
+
+  const vp = def.vendorProductId;
+  const name = def.name;
+  if (typeof vp !== 'number' || !name) {
+    log(`跳过 ${f}：缺 vendorProductId 或 name`);
+    continue;
+  }
+
+  // via-keyboards 把 v2 定义放在 v2/，v3 在 v3/。
+  // 我们只提供 v2 格式 → 放 v2/。
+  const outDir = path.join(DEF_DIR, 'v2');
+  fs.mkdirSync(outDir, { recursive: true });
+  const outPath = path.join(outDir, `${vp}.json`);
+  fs.writeFileSync(outPath, JSON.stringify(def, null, 1));
+  log(`已写入 v2/${vp}.json (${name})`);
+
+  injectedVps.push(vp);
+  injectedNames.push(name);
+}
+
+// ── 合并 supported_kbs.json 的 vendorProductIds.v2 ──
+const kbsPath = path.join(DEF_DIR, 'supported_kbs.json');
+if (fs.existsSync(kbsPath)) {
+  try {
+    const kbs = JSON.parse(fs.readFileSync(kbsPath, 'utf8'));
+    kbs.vendorProductIds = kbs.vendorProductIds || {};
+    const v2 = new Set(kbs.vendorProductIds.v2 || []);
+    const before = v2.size;
+    injectedVps.forEach((vp) => v2.add(vp));
+    kbs.vendorProductIds.v2 = Array.from(v2).sort((a, b) => a - b);
+    fs.writeFileSync(kbsPath, JSON.stringify(kbs, null, 2));
+    log(`supported_kbs v2: ${before} → ${kbs.vendorProductIds.v2.length}`);
+  } catch (e) {
+    log(`supported_kbs.json 更新失败：${e.message}`);
+  }
+}
+
+// ── 合并 keyboard_names.json（搜索用名字列表）──
+const namesPath = path.join(DEF_DIR, 'keyboard_names.json');
+if (fs.existsSync(namesPath)) {
+  try {
+    const names = JSON.parse(fs.readFileSync(namesPath, 'utf8'));
+    if (Array.isArray(names)) {
+      const set = new Set(names);
+      injectedNames.forEach((n) => set.add(n));
+      const sorted = Array.from(set).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+      fs.writeFileSync(namesPath, JSON.stringify(sorted, null, 1));
+      log(`keyboard_names: ${names.length} → ${sorted.length}`);
+    }
+  } catch (e) {
+    log(`keyboard_names.json 更新失败：${e.message}`);
+  }
+}
+
+log(`完成，注入 ${injectedVps.length} 个自有键盘定义`);
