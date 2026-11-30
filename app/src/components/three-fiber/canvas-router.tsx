@@ -113,7 +113,7 @@ export const NonSuspenseCanvasRouter = () => {
   }, [dispatch]);
   const showAuthorizeButton = 'hid' in navigator || OVERRIDE_HID_CHECK;
   const hideCanvasScene =
-    !showAuthorizeButton ||
+    (!showAuthorizeButton && path !== '/test') ||
     ['/settings', '/errors', '/console'].includes(path) ||
     hideDesignScene ||
     hideConfigureScene;

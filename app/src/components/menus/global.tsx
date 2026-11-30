@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import styled from 'styled-components';
 import {Link, useLocation} from 'wouter';
 import PANES from '../../utils/pane-config';
@@ -71,37 +71,41 @@ const Nav = styled.nav`
   }
 `;
 
-const NavItem = styled.div<{$selected?: boolean}>`
+const NavItem = styled.div<{$selected?: boolean; $disabled?: boolean}>`
   height: 38px;
   padding: 0 12px;
   border-radius: 9px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  cursor: pointer;
+  cursor: ${(p) => (p.$disabled ? 'not-allowed' : 'pointer')};
+  opacity: ${(p) => (p.$disabled ? 0.35 : 1)};
   color: ${(p) =>
-    p.$selected ? 'var(--color_accent)' : 'var(--color_label)'};
-  background: ${(p) => (p.$selected ? 'var(--bg_accent-soft)' : 'transparent')};
+    p.$selected && !p.$disabled ? 'var(--color_accent)' : 'var(--color_label)'};
+  background: ${(p) =>
+    p.$selected && !p.$disabled ? 'var(--bg_accent-soft)' : 'transparent'};
   border: 1px solid
-    ${(p) => (p.$selected ? 'var(--border_accent-soft)' : 'transparent')};
+    ${(p) =>
+      p.$selected && !p.$disabled ? 'var(--border_accent-soft)' : 'transparent'};
   transition: all 0.16s ease;
   white-space: nowrap;
   flex: none;
 
   svg {
     font-size: 14px;
-    opacity: ${(p) => (p.$selected ? 1 : 0.85)};
+    opacity: ${(p) => (p.$selected && !p.$disabled ? 1 : 0.85)};
   }
 
   .label {
     font-size: 12.5px;
-    font-weight: ${(p) => (p.$selected ? 600 : 500)};
+    font-weight: ${(p) => (p.$selected && !p.$disabled ? 600 : 500)};
     letter-spacing: 0.01em;
   }
 
   &:hover {
-    color: var(--color_accent);
-    background: var(--bg_accent-soft);
+    color: ${(p) => (p.$disabled ? 'var(--color_label)' : 'var(--color_accent)')};
+    background: ${(p) =>
+      p.$disabled ? 'transparent' : 'var(--bg_accent-soft)'};
   }
 
   @media (max-width: 1120px) {
@@ -183,16 +187,51 @@ const CapturePill = styled.button`
 `;
 
 const {DEBUG_PROD, MODE, DEV} = import.meta.env;
+/**
+ * 无 WebHID 时点了灰掉的页签 → 这条提示。
+ * 不跳页、不弹阻塞式对话框，4.5 秒自己消失。
+ */
+const HidHintBar = styled.div`
+  width: 100%;
+  flex: none;
+  padding: 9px 16px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: center;
+  background: var(--bg_accent-soft);
+  color: var(--color_accent);
+  border-bottom: 1px solid var(--border_accent-soft);
+  z-index: 29;
+`;
+
 const showDebugPane = MODE === 'development' || DEBUG_PROD === 'true' || DEV;
 
-export const UnconnectedGlobalMenu = () => {
+export const UnconnectedGlobalMenu = ({
+  hasHIDSupport = true,
+}: {
+  hasHIDSupport?: boolean;
+}) => {
   const {t} = useTranslation();
   const showDesignTab = useAppSelector(getShowDesignTab);
   const showConsoleTab = useAppSelector(getShowConsoleTab);
   const captureEnabled = useAppSelector(getGlobalCaptureEnabled);
   const [location, setLocation] = useLocation();
   const [maximized, setMaximized] = useState(false);
+  const [showHidHint, setShowHidHint] = useState(false);
+  const hidHintTimer = useRef<any>(null);
   const bridge = nativeBridge;
+
+  useEffect(() => {
+    return () => {
+      if (hidHintTimer.current) clearTimeout(hidHintTimer.current);
+    };
+  }, []);
+
+  const warnNoHID = () => {
+    setShowHidHint(true);
+    if (hidHintTimer.current) clearTimeout(hidHintTimer.current);
+    hidHintTimer.current = setTimeout(() => setShowHidHint(false), 4500);
+  };
 
   useEffect(() => {
     if (!bridge) return;
@@ -210,6 +249,21 @@ export const UnconnectedGlobalMenu = () => {
         if (pane.key === 'design' && !showDesignTab) return null;
         if (pane.key === 'console' && !showConsoleTab) return null;
         if (pane.key === 'debug' && !showDebugPane) return null;
+
+        /**
+         * 没有 WebHID 时：改键 / HID 控制台这两页需要真机通信，灰掉。
+         * 点它不跳转，只弹一条提示——用户仍能用测试页和配列设计页。
+         */
+        const needsDevice = pane.key === 'default' || pane.key === 'console';
+        if (!hasHIDSupport && needsDevice) {
+          return (
+            <NavItem key={pane.key} $disabled onClick={warnNoHID}>
+              <FontAwesomeIcon icon={pane.icon} />
+              <span className="label">{t(pane.title)}</span>
+            </NavItem>
+          );
+        }
+
         return (
           <Link key={pane.key} to={pane.path}>
             <NavItem $selected={pane.path === location}>
@@ -220,9 +274,14 @@ export const UnconnectedGlobalMenu = () => {
         );
       },
     );
-  }, [location, showConsoleTab, showDesignTab, t]);
+  }, [location, showConsoleTab, showDesignTab, t, hasHIDSupport]);
+
+  const noHidHint = (navigator.language || '').toLowerCase().startsWith('zh')
+    ? '当前设备不支持 WebHID，改键功能不可用。用 Chrome 或 Edge 打开这个网址才能改键；这个页面里的「Key Tester」仍然可以测按键。'
+    : 'This device does not support WebHID, so remapping is unavailable. Open this URL in Chrome or Edge to remap. The Key Tester tab still works here.';
 
   return (
+    <>
     <Bar
       onDoubleClick={(event) => {
         if ((event.target as HTMLElement).closest('button, a, input')) return;
@@ -273,5 +332,7 @@ export const UnconnectedGlobalMenu = () => {
         )}
       </Right>
     </Bar>
+      {showHidHint && <HidHintBar onClick={() => setShowHidHint(false)}>{noHidHint}</HidHintBar>}
+    </>
   );
 };

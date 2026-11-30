@@ -196,25 +196,8 @@ export const Home: React.FC<HomeProps> = (props) => {
     });
   }, [api]);
 
-  return !hasHIDSupport && !OVERRIDE_HID_CHECK ? (
-    <ErrorHome ref={homeElem} tabIndex={0}>
-      <UsbError>
-        <UsbErrorIcon>❌</UsbErrorIcon>
-        <UsbErrorHeading>{t('USB Detection Error')}</UsbErrorHeading>
-        <p>
-          Looks like there was a problem getting USB detection working. Right
-          now, we only support{' '}
-          <UsbErrorWebHIDLink
-            href="https://caniuse.com/?search=webhid"
-            target="_blank"
-          >
-            browsers that have WebHID enabled
-          </UsbErrorWebHIDLink>
-          , so make sure yours is compatible before trying again.
-        </p>
-      </UsbError>
-    </ErrorHome>
-  ) : (
+  // 没有 WebHID 时路由已把用户送到 /test（见 Routes.tsx），这里不再挡整页。
+  return (
     <>
       {invalidProtocolDevice && (
         <MessageDialog
