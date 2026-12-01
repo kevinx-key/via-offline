@@ -12,577 +12,701 @@
   "optionKeys": {},
   "keys": [
    {
-    "name": "ESC",
-    "matrix": [
-     0,
-     0
-    ],
+    "row": 0,
+    "col": 0,
     "x": 0,
-    "y": 0
+    "y": 0,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "1",
-    "matrix": [
-     0,
-     1
-    ],
+    "row": 0,
+    "col": 1,
     "x": 1,
-    "y": 0
+    "y": 0,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "2",
-    "matrix": [
-     0,
-     2
-    ],
+    "row": 0,
+    "col": 2,
     "x": 2,
-    "y": 0
+    "y": 0,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "3",
-    "matrix": [
-     0,
-     3
-    ],
+    "row": 0,
+    "col": 3,
     "x": 3,
-    "y": 0
+    "y": 0,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "4",
-    "matrix": [
-     0,
-     4
-    ],
+    "row": 0,
+    "col": 4,
     "x": 4,
-    "y": 0
+    "y": 0,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "5",
-    "matrix": [
-     0,
-     5
-    ],
+    "row": 0,
+    "col": 5,
     "x": 5,
-    "y": 0
+    "y": 0,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "6",
-    "matrix": [
-     0,
-     6
-    ],
+    "row": 0,
+    "col": 6,
     "x": 6,
-    "y": 0
+    "y": 0,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "7",
-    "matrix": [
-     0,
-     7
-    ],
+    "row": 0,
+    "col": 7,
     "x": 7,
-    "y": 0
+    "y": 0,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "8",
-    "matrix": [
-     0,
-     8
-    ],
+    "row": 0,
+    "col": 8,
     "x": 8,
-    "y": 0
+    "y": 0,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "9",
-    "matrix": [
-     0,
-     9
-    ],
+    "row": 0,
+    "col": 9,
     "x": 9,
-    "y": 0
+    "y": 0,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "0",
-    "matrix": [
-     0,
-     10
-    ],
+    "row": 0,
+    "col": 10,
     "x": 10,
-    "y": 0
+    "y": 0,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "-",
-    "matrix": [
-     0,
-     11
-    ],
+    "row": 0,
+    "col": 11,
     "x": 11,
-    "y": 0
+    "y": 0,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "=",
-    "matrix": [
-     0,
-     12
-    ],
+    "row": 0,
+    "col": 12,
     "x": 12,
-    "y": 0
+    "y": 0,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "Backspace",
-    "matrix": [
-     0,
-     13
-    ],
+    "row": 0,
+    "col": 13,
     "x": 13,
     "y": 0,
-    "w": 2
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "w": 2,
+    "color": "accent"
    },
    {
-    "name": "Tab",
-    "matrix": [
-     1,
-     0
-    ],
+    "row": 1,
+    "col": 0,
     "x": 0,
     "y": 1,
-    "w": 1.5
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "w": 1.5,
+    "color": "mod"
    },
    {
-    "name": "Q",
-    "matrix": [
-     1,
-     1
-    ],
+    "row": 1,
+    "col": 1,
     "x": 1.5,
-    "y": 1
+    "y": 1,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "W",
-    "matrix": [
-     1,
-     2
-    ],
+    "row": 1,
+    "col": 2,
     "x": 2.5,
-    "y": 1
+    "y": 1,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "E",
-    "matrix": [
-     1,
-     3
-    ],
+    "row": 1,
+    "col": 3,
     "x": 3.5,
-    "y": 1
+    "y": 1,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "R",
-    "matrix": [
-     1,
-     4
-    ],
+    "row": 1,
+    "col": 4,
     "x": 4.5,
-    "y": 1
+    "y": 1,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "T",
-    "matrix": [
-     1,
-     5
-    ],
+    "row": 1,
+    "col": 5,
     "x": 5.5,
-    "y": 1
+    "y": 1,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "Y",
-    "matrix": [
-     1,
-     6
-    ],
+    "row": 1,
+    "col": 6,
     "x": 6.5,
-    "y": 1
+    "y": 1,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "U",
-    "matrix": [
-     1,
-     7
-    ],
+    "row": 1,
+    "col": 7,
     "x": 7.5,
-    "y": 1
+    "y": 1,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "I",
-    "matrix": [
-     1,
-     8
-    ],
+    "row": 1,
+    "col": 8,
     "x": 8.5,
-    "y": 1
+    "y": 1,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "O",
-    "matrix": [
-     1,
-     9
-    ],
+    "row": 1,
+    "col": 9,
     "x": 9.5,
-    "y": 1
+    "y": 1,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "P",
-    "matrix": [
-     1,
-     10
-    ],
+    "row": 1,
+    "col": 10,
     "x": 10.5,
-    "y": 1
+    "y": 1,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "{",
-    "matrix": [
-     1,
-     11
-    ],
+    "row": 1,
+    "col": 11,
     "x": 11.5,
-    "y": 1
+    "y": 1,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "}",
-    "matrix": [
-     1,
-     12
-    ],
+    "row": 1,
+    "col": 12,
     "x": 12.5,
-    "y": 1
+    "y": 1,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "|",
-    "matrix": [
-     1,
-     13
-    ],
+    "row": 1,
+    "col": 13,
     "x": 13.5,
     "y": 1,
-    "w": 1.5
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "w": 1.5,
+    "color": "alpha"
    },
    {
-    "name": "Caps Lock",
-    "matrix": [
-     2,
-     0
-    ],
+    "row": 2,
+    "col": 0,
     "x": 0,
     "y": 2,
-    "w": 1.75
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "w": 1.75,
+    "color": "mod"
    },
    {
-    "name": "A",
-    "matrix": [
-     2,
-     1
-    ],
+    "row": 2,
+    "col": 1,
     "x": 1.75,
-    "y": 2
+    "y": 2,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "S",
-    "matrix": [
-     2,
-     2
-    ],
+    "row": 2,
+    "col": 2,
     "x": 2.75,
-    "y": 2
+    "y": 2,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "D",
-    "matrix": [
-     2,
-     3
-    ],
+    "row": 2,
+    "col": 3,
     "x": 3.75,
-    "y": 2
+    "y": 2,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "F",
-    "matrix": [
-     2,
-     4
-    ],
+    "row": 2,
+    "col": 4,
     "x": 4.75,
-    "y": 2
+    "y": 2,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "G",
-    "matrix": [
-     2,
-     5
-    ],
+    "row": 2,
+    "col": 5,
     "x": 5.75,
-    "y": 2
+    "y": 2,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "H",
-    "matrix": [
-     2,
-     6
-    ],
+    "row": 2,
+    "col": 6,
     "x": 6.75,
-    "y": 2
+    "y": 2,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "J",
-    "matrix": [
-     2,
-     7
-    ],
+    "row": 2,
+    "col": 7,
     "x": 7.75,
-    "y": 2
+    "y": 2,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "K",
-    "matrix": [
-     2,
-     8
-    ],
+    "row": 2,
+    "col": 8,
     "x": 8.75,
-    "y": 2
+    "y": 2,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "L",
-    "matrix": [
-     2,
-     9
-    ],
+    "row": 2,
+    "col": 9,
     "x": 9.75,
-    "y": 2
+    "y": 2,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": ":",
-    "matrix": [
-     2,
-     10
-    ],
+    "row": 2,
+    "col": 10,
     "x": 10.75,
-    "y": 2
+    "y": 2,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "\"",
-    "matrix": [
-     2,
-     11
-    ],
+    "row": 2,
+    "col": 11,
     "x": 11.75,
-    "y": 2
+    "y": 2,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "Enter",
-    "matrix": [
-     2,
-     13
-    ],
+    "row": 2,
+    "col": 13,
     "x": 12.75,
     "y": 2,
-    "w": 2.25
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "w": 2.25,
+    "color": "accent"
    },
    {
-    "name": "Shift",
-    "matrix": [
-     3,
-     0
-    ],
+    "row": 3,
+    "col": 0,
     "x": 0,
     "y": 3,
-    "w": 2.25
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "w": 2.25,
+    "color": "accent"
    },
    {
-    "name": "Z",
-    "matrix": [
-     3,
-     2
-    ],
+    "row": 3,
+    "col": 2,
     "x": 2.25,
-    "y": 3
+    "y": 3,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "X",
-    "matrix": [
-     3,
-     3
-    ],
+    "row": 3,
+    "col": 3,
     "x": 3.25,
-    "y": 3
+    "y": 3,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "C",
-    "matrix": [
-     3,
-     4
-    ],
+    "row": 3,
+    "col": 4,
     "x": 4.25,
-    "y": 3
+    "y": 3,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "V",
-    "matrix": [
-     3,
-     5
-    ],
+    "row": 3,
+    "col": 5,
     "x": 5.25,
-    "y": 3
+    "y": 3,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "B",
-    "matrix": [
-     3,
-     6
-    ],
+    "row": 3,
+    "col": 6,
     "x": 6.25,
-    "y": 3
+    "y": 3,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "N",
-    "matrix": [
-     3,
-     7
-    ],
+    "row": 3,
+    "col": 7,
     "x": 7.25,
-    "y": 3
+    "y": 3,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "M",
-    "matrix": [
-     3,
-     8
-    ],
+    "row": 3,
+    "col": 8,
     "x": 8.25,
-    "y": 3
+    "y": 3,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "<",
-    "matrix": [
-     3,
-     9
-    ],
+    "row": 3,
+    "col": 9,
     "x": 9.25,
-    "y": 3
+    "y": 3,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": ">",
-    "matrix": [
-     3,
-     10
-    ],
+    "row": 3,
+    "col": 10,
     "x": 10.25,
-    "y": 3
+    "y": 3,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "?",
-    "matrix": [
-     3,
-     11
-    ],
+    "row": 3,
+    "col": 11,
     "x": 11.25,
-    "y": 3
+    "y": 3,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "alpha"
    },
    {
-    "name": "Shift",
-    "matrix": [
-     3,
-     12
-    ],
+    "row": 3,
+    "col": 12,
     "x": 12.25,
     "y": 3,
-    "w": 1.75
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "w": 1.75,
+    "color": "mod"
    },
    {
-    "name": "Fn",
-    "matrix": [
-     3,
-     13
-    ],
+    "row": 3,
+    "col": 13,
     "x": 14,
-    "y": 3
+    "y": 3,
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "color": "mod"
    },
    {
-    "name": "Ctrl",
-    "matrix": [
-     4,
-     0
-    ],
+    "row": 4,
+    "col": 0,
     "x": 0,
     "y": 4,
-    "w": 1.25
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "w": 1.25,
+    "color": "mod"
    },
    {
-    "name": "Win",
-    "matrix": [
-     4,
-     1
-    ],
+    "row": 4,
+    "col": 1,
     "x": 1.25,
     "y": 4,
-    "w": 1.25
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "w": 1.25,
+    "color": "mod"
    },
    {
-    "name": "Alt",
-    "matrix": [
-     4,
-     2
-    ],
+    "row": 4,
+    "col": 2,
     "x": 2.5,
     "y": 4,
-    "w": 1.25
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "w": 1.25,
+    "color": "mod"
    },
    {
-    "name": "Space",
-    "matrix": [
-     4,
-     6
-    ],
+    "row": 4,
+    "col": 6,
     "x": 3.75,
     "y": 4,
-    "w": 6.25
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "w": 6.25,
+    "color": "accent"
    },
    {
-    "name": "Alt",
-    "matrix": [
-     4,
-     9
-    ],
+    "row": 4,
+    "col": 9,
     "x": 10,
     "y": 4,
-    "w": 1.25
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "w": 1.25,
+    "color": "mod"
    },
    {
-    "name": "Win",
-    "matrix": [
-     4,
-     10
-    ],
+    "row": 4,
+    "col": 10,
     "x": 11.25,
     "y": 4,
-    "w": 1.25
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "w": 1.25,
+    "color": "mod"
    },
    {
-    "name": "App",
-    "matrix": [
-     4,
-     11
-    ],
+    "row": 4,
+    "col": 11,
     "x": 12.5,
     "y": 4,
-    "w": 1.25
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "w": 1.25,
+    "color": "mod"
    },
    {
-    "name": "Ctrl",
-    "matrix": [
-     4,
-     13
-    ],
+    "row": 4,
+    "col": 13,
     "x": 13.75,
     "y": 4,
-    "w": 1.25
+    "r": 0,
+    "rx": 0,
+    "ry": 0,
+    "d": false,
+    "w": 1.25,
+    "color": "mod"
    }
   ]
  }
