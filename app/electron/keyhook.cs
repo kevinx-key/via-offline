@@ -2,7 +2,22 @@
 //
 // A WH_KEYBOARD_LL hook that suppresses every key and reports it to the
 // Electron parent as one JSON object per line. It is only started when the
-// user explicitly enables "全局拦截" in the key tester.
+// user explicitly enables "global capture" in the key tester.
+//
+// Why the hook callback must never block
+// --------------------------------------
+// Windows enforces LowLevelHooksTimeout (default 300 ms) on low-level hooks.
+// If the callback overruns, the OS silently DROPS the hook for that event and
+// passes the keystroke to the rest of the system. Writing to a possibly-full
+// stdout pipe inside the callback did exactly that, so repeated Shift presses
+// leaked through to Windows and armed Sticky Keys (five Shift presses), whose
+// dialog then stole focus and made the key tester look like it was missing
+// R-Shift. The callback now only appends to a lock-free queue; a dedicated
+// writer thread does all IO.
+//
+// Sticky Keys is additionally suppressed with SPI_SETSTICKYKEYS for the
+// lifetime of the helper and restored on exit, so even a leaked event cannot
+// arm it.
 //
 // Safety:
 //   * Ctrl+Alt+F12 always exits (and is swallowed).
@@ -13,8 +28,8 @@
 // Build (C# 5, .NET Framework 4.x, present on every Windows 10/11):
 //   csc.exe /nologo /target:exe /out:keyhook.exe keyhook.cs
 using System;
+using System.Collections.Concurrent;
 using System.Diagnostics;
-using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
@@ -30,6 +45,23 @@ internal static class KeyHook
     private const int VK_MENU = 0x12;
     private const int VK_F12 = 0x7B;
     private const int VK_ESCAPE = 0x1B;
+
+    // Sticky Keys control -------------------------------------------------
+    private const uint SPI_GETSTICKYKEYS = 0x003A;
+    private const uint SPI_SETSTICKYKEYS = 0x003B;
+    private const uint SPIF_SENDCHANGE = 0x0002;
+    private const uint SKF_HOTKEYACTIVE = 0x00000004; // five-Shift shortcut
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct STICKYKEYS
+    {
+        public uint cbSize;
+        public uint dwFlags;
+    }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SystemParametersInfo(uint uiAction, uint uiParam, ref STICKYKEYS pvParam, uint fWinIni);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct KBDLLHOOKSTRUCT
@@ -59,12 +91,6 @@ internal static class KeyHook
     [DllImport("user32.dll")]
     private static extern short GetAsyncKeyState(int vKey);
 
-    [DllImport("user32.dll")]
-    private static extern bool PostThreadMessage(uint idThread, uint msg, IntPtr wParam, IntPtr lParam);
-
-    [DllImport("kernel32.dll")]
-    private static extern uint GetCurrentThreadId();
-
     [DllImport("kernel32.dll")]
     private static extern IntPtr GetConsoleWindow();
 
@@ -73,30 +99,80 @@ internal static class KeyHook
 
     private static IntPtr _hook = IntPtr.Zero;
     private static LowLevelKeyboardProc _proc;
-    private static readonly object WriteLock = new object();
     private static volatile bool _stopping;
     private static int _parentPid;
     private static DateTime _lastPing = DateTime.UtcNow;
+
+    // Lock-free hand-off from the hook callback to the writer thread.
+    private static readonly ConcurrentQueue<string> _outQueue = new ConcurrentQueue<string>();
+    private static readonly AutoResetEvent _outSignal = new AutoResetEvent(false);
+
+    private static STICKYKEYS _savedSticky;
+    private static bool _stickySaved;
 
     private static bool IsDown(int vk)
     {
         return (GetAsyncKeyState(vk) & 0x8000) != 0;
     }
 
-    private static void WriteLine(string line)
+    // Called from the hook callback: must stay allocation-cheap and non-blocking.
+    private static void Enqueue(string line)
     {
-        lock (WriteLock)
+        _outQueue.Enqueue(line);
+        try { _outSignal.Set(); } catch { }
+    }
+
+    private static void WriterLoop()
+    {
+        while (!_stopping)
         {
-            try
+            try { _outSignal.WaitOne(200); } catch { }
+            string line;
+            while (_outQueue.TryDequeue(out line))
             {
-                Console.Out.WriteLine(line);
-                Console.Out.Flush();
-            }
-            catch
-            {
-                // Parent is gone; the monitor thread will exit shortly.
+                try
+                {
+                    Console.Out.WriteLine(line);
+                    Console.Out.Flush();
+                }
+                catch
+                {
+                    // Parent is gone; the monitor thread will exit shortly.
+                    return;
+                }
             }
         }
+    }
+
+    private static void SuppressStickyKeys()
+    {
+        try
+        {
+            STICKYKEYS current = new STICKYKEYS();
+            current.cbSize = (uint)Marshal.SizeOf(typeof(STICKYKEYS));
+            if (!SystemParametersInfo(SPI_GETSTICKYKEYS, current.cbSize, ref current, 0)) return;
+
+            _savedSticky = current;
+            _stickySaved = true;
+
+            if ((current.dwFlags & SKF_HOTKEYACTIVE) == 0) return; // already off
+
+            STICKYKEYS off = current;
+            off.dwFlags = current.dwFlags & ~SKF_HOTKEYACTIVE;
+            SystemParametersInfo(SPI_SETSTICKYKEYS, off.cbSize, ref off, SPIF_SENDCHANGE);
+        }
+        catch { }
+    }
+
+    private static void RestoreStickyKeys()
+    {
+        if (!_stickySaved) return;
+        _stickySaved = false;
+        try
+        {
+            SystemParametersInfo(SPI_SETSTICKYKEYS, _savedSticky.cbSize, ref _savedSticky, SPIF_SENDCHANGE);
+        }
+        catch { }
     }
 
     private static void Stop(int code)
@@ -112,6 +188,8 @@ internal static class KeyHook
             }
         }
         catch { }
+        RestoreStickyKeys();
+        try { _outSignal.Set(); } catch { }
         Environment.Exit(code);
     }
 
@@ -130,7 +208,7 @@ internal static class KeyHook
                 // combination, which terminates the helper.
                 if (down && data.vkCode == VK_F12 && IsDown(VK_CONTROL) && IsDown(VK_MENU))
                 {
-                    WriteLine("{\"type\":\"emergency\"}");
+                    Enqueue("{\"type\":\"emergency\"}");
                     Stop(0);
                     return (IntPtr)1;
                 }
@@ -148,7 +226,7 @@ internal static class KeyHook
                 json.Append(",\"time\":");
                 json.Append(data.time);
                 json.Append("}");
-                WriteLine(json.ToString());
+                Enqueue(json.ToString());
                 // Swallow the key so it does not reach other applications.
                 return (IntPtr)1;
             }
@@ -213,7 +291,9 @@ internal static class KeyHook
         bool probe = Array.IndexOf(args, "--probe") >= 0;
         if (selfTest)
         {
-            WriteLine("{\"type\":\"ready\",\"pid\":" + Process.GetCurrentProcess().Id + "}");
+            Enqueue("{\"type\":\"ready\",\"pid\":" + Process.GetCurrentProcess().Id + "}");
+            Console.Out.WriteLine("{\"type\":\"ready\",\"pid\":" + Process.GetCurrentProcess().Id + "}");
+            Console.Out.Flush();
             return 0;
         }
 
@@ -221,20 +301,31 @@ internal static class KeyHook
         _hook = SetWindowsHookEx(WH_KEYBOARD_LL, _proc, GetModuleHandle(null), 0);
         if (_hook == IntPtr.Zero)
         {
-            WriteLine("{\"type\":\"error\",\"message\":\"SetWindowsHookEx failed\",\"code\":" + Marshal.GetLastWin32Error() + "}");
+            Console.Out.WriteLine("{\"type\":\"error\",\"message\":\"SetWindowsHookEx failed\",\"code\":" + Marshal.GetLastWin32Error() + "}");
+            Console.Out.Flush();
             return 2;
         }
+
+        // Never let a leaked keystroke arm Sticky Keys while we are capturing.
+        SuppressStickyKeys();
+
         // "ready" is only emitted once the hook is actually installed.
-        WriteLine("{\"type\":\"ready\",\"pid\":" + Process.GetCurrentProcess().Id + "}");
+        Enqueue("{\"type\":\"ready\",\"pid\":" + Process.GetCurrentProcess().Id + "}");
         if (probe)
         {
             // API probe: install then immediately remove, without a message
             // pump, so no key can be swallowed.
             UnhookWindowsHookEx(_hook);
             _hook = IntPtr.Zero;
-            WriteLine("{\"type\":\"probe-ok\"}");
+            RestoreStickyKeys();
+            Console.Out.WriteLine("{\"type\":\"probe-ok\"}");
+            Console.Out.Flush();
             return 0;
         }
+
+        Thread writer = new Thread(WriterLoop);
+        writer.IsBackground = true;
+        writer.Start();
 
         Thread monitor = new Thread(ParentMonitor);
         monitor.IsBackground = true;
