@@ -306,11 +306,47 @@ const normalizeLighting = (raw: Record<string, any>, notes: string[]): void => {
   }
 };
 
+/**
+ * KLE alignment 4 and 7 mean "centered legend". @the-via/reader maps the first
+ * label of those alignments to the ENCODER slot instead of ROWCOL, so a
+ * definition exported that way fails with
+ *   "'Row,col' pairs must be placed in the top-left legend ..."
+ * even though the row,col text is still the first label. Dropping only those
+ * two flags restores the intended parse; no key moves, because alignment is a
+ * label-layout hint and VIA does not render the KLE legend text at all.
+ */
+const stripCenteredAlignment = (
+  raw: Record<string, any>,
+  notes: string[],
+): void => {
+  const keymap = raw?.layouts?.keymap;
+  if (!Array.isArray(keymap)) return;
+  let stripped = 0;
+  for (const row of keymap) {
+    if (!Array.isArray(row)) continue;
+    for (const item of row) {
+      if (item && typeof item === 'object' && 'a' in item) {
+        const alignment = Number(item.a);
+        if (alignment === 4 || alignment === 7) {
+          delete item.a;
+          stripped++;
+        }
+      }
+    }
+  }
+  if (stripped > 0) {
+    notes.push(
+      `Removed ${stripped} centered KLE alignment flag(s) so Row,col labels parse`,
+    );
+  }
+};
+
 const convertV3 = (
   source: Record<string, any>,
   notes: string[],
 ): VIADefinitionV3 => {
   const raw = clone(source);
+  stripCenteredAlignment(raw, notes);
   normalizeV3Keycodes(raw, notes);
   normalizeMenus(raw, notes);
   let definition: VIADefinitionV3;
@@ -340,6 +376,7 @@ const convertV2 = (
   notes: string[],
 ): VIADefinitionV2 => {
   const raw = clone(source);
+  stripCenteredAlignment(raw, notes);
   normalizeLighting(raw, notes);
   let definition: VIADefinitionV2;
   try {
