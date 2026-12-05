@@ -106,3 +106,43 @@ if (fs.existsSync(namesPath)) {
 }
 
 log(`完成，注入 ${injectedVps.length} 个自有键盘定义`);
+
+// ── 更新 definitions/hash.json ──
+// vite.config.ts 会把这个值注入 index.html 的 data-hash，
+// device-store.ts 靠它决定是否重新拉取定义索引。不更新就会一直用旧缓存，
+// 改了定义前端却看不到（灯效页消失就是这么来的）。
+const crypto = require('crypto');
+
+function computeDefinitionHash(root) {
+  const files = [];
+  (function walk(dir) {
+    for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+      const p = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(p);
+      else if (entry.name.endsWith('.json') && entry.name !== 'hash.json') files.push(p);
+    }
+  })(root);
+  files.sort();
+  const h = crypto.createHash('sha256');
+  for (const f of files) {
+    h.update(path.relative(root, f));
+    h.update(fs.readFileSync(f));
+  }
+  return h.digest('hex');
+}
+
+try {
+  const hashPath = path.join(DEF_DIR, 'hash.json');
+  const oldHash = fs.existsSync(hashPath)
+    ? JSON.parse(fs.readFileSync(hashPath, 'utf8'))
+    : null;
+  const newHash = computeDefinitionHash(DEF_DIR);
+  if (oldHash !== newHash) {
+    fs.writeFileSync(hashPath, JSON.stringify(newHash));
+    log(`hash.json 已更新 ${String(oldHash).slice(0, 8)}… → ${newHash.slice(0, 8)}…`);
+  } else {
+    log(`hash.json 未变化 (${newHash.slice(0, 8)}…)`);
+  }
+} catch (e) {
+  log(`hash.json 更新失败：${e.message}`);
+}
