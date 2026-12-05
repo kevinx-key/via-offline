@@ -1,5 +1,6 @@
 {
  "name": "BXG60S",
+ "lighting": "qmk_rgblight",
  "vendorProductId": 1111973971,
  "matrix": {
   "rows": 5,
