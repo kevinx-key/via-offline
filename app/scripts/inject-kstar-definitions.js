@@ -41,6 +41,7 @@ if (!files.length) {
 
 const injectedVps = [];
 const injectedNames = [];
+const injectedByVersion = {v2: [], v3: []};
 
 for (const f of files) {
   const full = path.join(SRC_DIR, f);
@@ -60,29 +61,41 @@ for (const f of files) {
   }
 
   // via-keyboards 把 v2 定义放在 v2/，v3 在 v3/。
-  // 我们只提供 v2 格式 → 放 v2/。
-  const outDir = path.join(DEF_DIR, 'v2');
+  // 判断依据与 definition-import.ts 的 looksLikeV3 一致：
+  // 含 menus / keycodes / firmwareVersion 任一即为 v3。
+  const isV3 =
+    'menus' in def || 'keycodes' in def || 'firmwareVersion' in def;
+  const version = isV3 ? 'v3' : 'v2';
+
+  const outDir = path.join(DEF_DIR, version);
   fs.mkdirSync(outDir, { recursive: true });
   const outPath = path.join(outDir, `${vp}.json`);
   fs.writeFileSync(outPath, JSON.stringify(def, null, 1));
-  log(`已写入 v2/${vp}.json (${name})`);
+  log(`已写入 ${version}/${vp}.json (${name})`);
 
   injectedVps.push(vp);
   injectedNames.push(name);
+  injectedByVersion[version].push(vp);
 }
 
-// ── 合并 supported_kbs.json 的 vendorProductIds.v2 ──
+// ── 合并 supported_kbs.json 的 vendorProductIds ──
 const kbsPath = path.join(DEF_DIR, 'supported_kbs.json');
 if (fs.existsSync(kbsPath)) {
   try {
     const kbs = JSON.parse(fs.readFileSync(kbsPath, 'utf8'));
     kbs.vendorProductIds = kbs.vendorProductIds || {};
-    const v2 = new Set(kbs.vendorProductIds.v2 || []);
-    const before = v2.size;
-    injectedVps.forEach((vp) => v2.add(vp));
-    kbs.vendorProductIds.v2 = Array.from(v2).sort((a, b) => a - b);
+    for (const version of ['v2', 'v3']) {
+      const list = injectedByVersion[version];
+      if (!list.length) continue;
+      const set = new Set(kbs.vendorProductIds[version] || []);
+      const before = set.size;
+      list.forEach((vp) => set.add(vp));
+      kbs.vendorProductIds[version] = Array.from(set).sort((a, b) => a - b);
+      log(
+        `supported_kbs ${version}: ${before} → ${kbs.vendorProductIds[version].length}`,
+      );
+    }
     fs.writeFileSync(kbsPath, JSON.stringify(kbs, null, 2));
-    log(`supported_kbs v2: ${before} → ${kbs.vendorProductIds.v2.length}`);
   } catch (e) {
     log(`supported_kbs.json 更新失败：${e.message}`);
   }
