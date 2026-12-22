@@ -2,11 +2,11 @@
   "license": "GPL-3.0",
   "scripts": {
     "dev": "node scripts/build-definitions.js && vite --force",
-    "build": "bun run build:kbs && node scripts/inject-kstar-definitions.js && tsc && vite build",
+    "build": "npm run build:kbs && node scripts/inject-kstar-definitions.js && tsc && vite build",
     "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx}\"",
     "lint": "prettier --check \"src/**/*.{js,jsx,ts,tsx}\"",
     "refresh-kbs": "bun update --force via-keyboards",
-    "build:azure": "bun run refresh-kbs && bun run build",
+    "build:azure": "npm run refresh-kbs && npm run build",
     "preview": "vite preview",
     "build:kbs": "node --import tsx node_modules/via-keyboards/scripts/build-all.ts public/definitions",
     "find-deadcode": "ts-prune"

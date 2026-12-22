@@ -1,7 +1,13 @@
 {
  "name": "BXG60H",
- "lighting": "qmk_rgblight",
  "vendorProductId": 1111973960,
+ "firmwareVersion": 0,
+ "menus": [
+  "qmk_backlight_rgblight"
+ ],
+ "keycodes": [
+  "qmk_lighting"
+ ],
  "matrix": {
   "rows": 5,
   "cols": 14

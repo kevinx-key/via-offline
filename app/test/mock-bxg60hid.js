@@ -244,28 +244,42 @@
           break;
         }
 
-        // ── 灯效（旧式 backlight/rgblight 通道）──────────────────────
-        case 0x07: // BACKLIGHT_CONFIG_SET_VALUE  [value, ...]
-          emit(buildResponse(0x07, [p[1] || 0, p[2] || 0]));
+        // ── 灯效：兼容两代协议 ──────────────────────────────────────
+        // v3 (protocol>=11): [cmd, channel, valueId, ...]  channel 1=backlight 2=rgblight
+        // v2 (旧):            [cmd, valueId(0x80..0x85)]
+        case 0x07: // SET_VALUE：原样回显参数即可（app 用参数回显做校验）
+          emit(buildResponse(0x07, p.slice(1)));
           break;
 
-        case 0x08: { // BACKLIGHT_CONFIG_GET_VALUE  [value]
-          // 0x80 brightness, 0x81 effect, 0x82 effect speed, 0x83 color hue,
-          // 0x84 saturation, 0x85 value。回一个非零合理值。
-          const which = p[1];
-          let val = 0;
-          if (which === 0x80) val = 180;      // brightness
-          else if (which === 0x81) val = 1;   // effect 1 = solid color
-          else if (which === 0x82) val = 128; // speed
-          else if (which === 0x83) val = 0;   // hue
-          else if (which === 0x84) val = 255; // saturation
-          else if (which === 0x85) val = 255; // value
-          emit(buildResponse(0x08, [which, val]));
+        case 0x08: { // GET_VALUE
+          const a = p[1], b = p[2];
+          if (a === 1 || a === 2) {
+            let vals = [0];
+            if (a === 1) {
+              vals = b === 1 ? [128] : b === 2 ? [1] : [0];
+            } else {
+              if (b === 1) vals = [200];
+              else if (b === 2) vals = [1];
+              else if (b === 3) vals = [128];
+              else if (b === 4) vals = [0, 255];
+            }
+            emit(buildResponse(0x08, [a, b, ...vals]));
+          } else {
+            const which = p[1];
+            let val = 0;
+            if (which === 0x80) val = 180;
+            else if (which === 0x81) val = 1;
+            else if (which === 0x82) val = 128;
+            else if (which === 0x83) val = 0;
+            else if (which === 0x84) val = 255;
+            else if (which === 0x85) val = 255;
+            emit(buildResponse(0x08, [which, val]));
+          }
           break;
         }
 
-        case 0x09: // BACKLIGHT_CONFIG_SAVE
-          emit(buildResponse(0x09, [0x00, 0x00]));
+        case 0x09: // SAVE：回显参数（v3 [cmd, channel]）
+          emit(buildResponse(0x09, p.slice(1)));
           break;
 
         // ── 宏 ──────────────────────────────────────────────────────
