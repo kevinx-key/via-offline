@@ -38,6 +38,7 @@ const defaultStoreData = {
     designDefinitionVersion: 'v3' as const,
     themeName: 'ERROR',
     hostKeyboardLayout: 'keymap_us',
+    usbDeviceSounds: true,
     macroEditor: {
       smartOptimizeEnabled: true,
       recordDelaysEnabled: false,

@@ -12,7 +12,8 @@ import {makeSRGBTheme} from 'src/utils/keyboard-rendering';
 import {updateCSSVariables} from 'src/utils/color-math';
 import {webGLIsAvailable} from 'src/utils/test-webgl';
 import {DefinitionVersion} from '@the-via/reader';
-import {applyUiScale, canUseGlobalCapture} from 'src/utils/native';
+import {applyUiScale, canUseGlobalCapture, setUsbSoundActive} from 'src/utils/native';
+import {setUsbSoundEnabled} from 'src/utils/usb-sound';
 
 // TODO: why are these settings mixed? Is it because we only want some of them cached? SHould we rename to "CachedSettings"?
 type SettingsState = Settings & {
@@ -65,6 +66,12 @@ const settingsSlice = createSlice({
     },
     toggleConsoleTab: (state) => {
       toggleBool(state, 'showConsoleTab');
+    },
+    toggleUsbDeviceSounds: (state) => {
+      toggleBool(state, 'usbDeviceSounds');
+      setUsbSoundEnabled(state.usbDeviceSounds);
+      // Electron 桌面版：开启时让 Windows 的「设备连接/断开」系统音静音，关闭时还原。
+      setUsbSoundActive(state.usbDeviceSounds);
     },
     setShowDesignTab: (state, action: PayloadAction<boolean>) => {
       state.showDesignTab = action.payload;
@@ -159,6 +166,7 @@ export const {
   updateShowSliderValuesMode,
   toggleCreatorMode,
   toggleConsoleTab,
+  toggleUsbDeviceSounds,
   setShowDesignTab,
   setTestMatrixEnabled,
   setShowDesignTabConfirmationNotice,
@@ -191,6 +199,8 @@ export const getShowDesignTab = (state: RootState) =>
   state.settings.showDesignTab;
 export const getShowConsoleTab = (state: RootState) =>
   state.settings.showConsoleTab;
+export const getUsbDeviceSounds = (state: RootState) =>
+  state.settings.usbDeviceSounds;
 export const getShowDesignTabConfirmationNotice = (state: RootState) =>
   state.settings.showDesignTabConfirmationNotice;
 export const getRestartRequired = (state: RootState) =>

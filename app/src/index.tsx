@@ -9,7 +9,8 @@ import {
   getThemeNameFromStore,
 } from './utils/device-store';
 import {THEMES} from './utils/themes';
-import {applyUiScale} from './utils/native';
+import {applyUiScale, setUsbSoundActive} from './utils/native';
+import {setUsbSoundEnabled} from './utils/usb-sound';
 
 import i18n from 'i18next';
 import {initReactI18next} from 'react-i18next';
@@ -34,6 +35,10 @@ const elem = document.getElementById('root');
 if (elem) {
   const root = createRoot(elem);
   const settings = getSettings();
+  // USB 插拔提示音：先按已保存的开关把内存态/系统音同步好（默认开启）。
+  const usbSoundsOn = settings?.usbDeviceSounds !== false;
+  setUsbSoundEnabled(usbSoundsOn);
+  setUsbSoundActive(usbSoundsOn);
   // Apply the persisted appearance before the first paint so there is no
   // dark/light flash on startup.
   document.documentElement.dataset['themeMode'] = settings?.themeMode || 'dark';

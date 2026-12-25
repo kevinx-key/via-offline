@@ -406,5 +406,6 @@
   "Global capture is currently Windows-only. Browser and macOS/Linux builds use in-window keys.": "全局拦截目前仅支持 Windows 桌面版；浏览器与 macOS / Linux 版本仍只识别窗口内按键。",
   "Could not start global capture": "无法启动全局拦截",
   "VIA offline (unofficial)": "VIA 离线版（非官方）",
-  "Load definition": "加载键盘定义"
+  "Load definition": "加载键盘定义",
+  "USB Device Sounds": "USB 设备插拔提示音（插入=清脆三连叮 / 拔出=低沉下滑）"
 }

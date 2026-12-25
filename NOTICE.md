@@ -45,10 +45,14 @@
      GitHub → 本仓库；星标 → 本项目文档页
 
 7. **USB 插拔提示音**
-   - 新增 `src/utils/usb-sound.ts`：WebAudio 合成插/拔提示音（插入=上行三音 A5-C#6-E6，拔出=下行三音）
-   - `src/shims/usb-detection.ts`：只用带 VIA/Vial raw-HID 接口（usage 0xFF60 / 0x61）的设备才响，
-     其它 HID（普通键盘、鼠标）与无 HID 集合的 USB 设备不响；同类事件 800 ms 去抖
-   - `electron/main.js`：加 `autoplay-policy=no-user-gesture-required`，插上即响不必先点窗口
+   - 新增 `src/utils/usb-sound.ts`：WebAudio 合成两种音色明显不同的提示音（插入=明亮高音三连“叮”D6→G6→B6；拔出=低沉锯齿波下滑“呜”300→110 Hz），
+     是否启用由设置项 `usbDeviceSounds` 控制（设置页「USB 设备插拔提示音」开关，默认开）
+   - `src/shims/usb-detection.ts`：任意 HID 设备插拔都响（不做 VIA/Vial 识别）；同设备同方向 800 ms 去抖；
+     受设置开关控制
+   - `electron/main.js`：WebHID 设备权限对所有 HID 放开（WebHID 只对已授权设备发 connect/disconnect 事件）；
+     开关开启时临时把 Windows 当前用户音效方案的「设备连接/设备断开」系统音设为空（`HKCU\AppEvents\Schemes\Apps\.Default\DeviceConnect|DeviceDisconnect\.Current`），
+     首次改前备份原值、关闭开关或退出应用时还原；另加 `autoplay-policy=no-user-gesture-required`
+   - `src/components/panes/settings.tsx` / `settingsSlice.ts` / `types.ts` / `device-store.ts` / `locales`：设置开关与文案
 
 8. **未修改**
    - VIA 的业务逻辑、键盘定义内容、语言包、快捷键、主题配色（仍为上游 OLIVIA DARK）

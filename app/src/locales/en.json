@@ -406,5 +406,6 @@
   "Global capture is currently Windows-only. Browser and macOS/Linux builds use in-window keys.": "Global capture is currently Windows-only. Browser and macOS/Linux builds use in-window keys.",
   "Could not start global capture": "Could not start global capture",
   "VIA offline (unofficial)": "VIA offline (unofficial)",
-  "Load definition": "Load definition"
+  "Load definition": "Load definition",
+  "USB Device Sounds": "USB Device Plug/Unplug Sounds (insert = bright triple ding / remove = low descending whoop)"
 }

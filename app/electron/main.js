@@ -24,6 +24,7 @@ const {
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+const {execFileSync} = require('child_process');
 const {createStaticServer} = require(
   fs.existsSync(path.join(__dirname, 'server.js')) ? './server' : '../server',
 );
@@ -241,16 +242,11 @@ function allowHidDevices(ses, supportedIds, options = {}) {
   // Devices with a bundled definition are granted up front, so
   // navigator.hid.getDevices() already lists the keyboard the moment it is
   // plugged in. Devices the user picked manually are remembered too.
+  // 所有 HID 设备都放行：USB 插拔提示音要靠 WebHID 对任意 HID 设备发
+  // connect/disconnect 事件，不只是 VIA 键盘。VIA 界面自己的设备列表照旧
+  // 过滤（src/shims/node-hid.ts 的 filterHIDDevices 只留带 0xFF60/0x61 的）。
   ses.setDevicePermissionHandler((details) => {
-    if (details.deviceType !== 'hid') return false;
-    if (ALLOW_UNKNOWN_DEVICES) return true;
-
-    const id = vpid(details.device);
-    if (supportedIds.has(id) || persistedGrants.has(id) || granted.has(id)) {
-      granted.add(id);
-      return true;
-    }
-    return false;
+    return details.deviceType === 'hid';
   });
 
   // VIA calls navigator.hid.requestDevice() only when the user clicks
@@ -335,6 +331,100 @@ function restoreCaptureWindow() {
     }
   }
   captureWindow = null;
+}
+
+
+// --- USB 插拔提示音：Windows 系统提示音静音 / 还原 -------------------------
+// Windows 的「设备连接 / 设备断开」提示音来自当前用户的音效方案（注册表
+// HKCU\\AppEvents\\Schemes\\Apps\\.Default\\DeviceConnect\\.Current 的默认值）。
+// 应用没法拦截系统播放，只能把这两个值临时改成空字符串；第一次改之前把原值
+// 存到 userData\usb-sound-win-backup.json，关闭开关或退出应用时原样写回。
+const WIN_DEVICE_SOUND_KEYS = [
+  'AppEvents\\Schemes\\Apps\\.Default\\DeviceConnect\\.Current',
+  'AppEvents\\Schemes\\Apps\\.Default\\DeviceDisconnect\\.Current',
+];
+let usbSoundBackupFile = '';
+
+function runReg(args) {
+  try {
+    const out = execFileSync('reg', args, {
+      windowsHide: true,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    return {ok: true, out: out || ''};
+  } catch (e) {
+    return {ok: false, out: String(e.stdout || ''), err: String(e.stderr || e.message)};
+  }
+}
+
+function captureWindowsDeviceSoundBackup() {
+  const backup = {};
+  for (const key of WIN_DEVICE_SOUND_KEYS) {
+    const r = runReg(['query', 'HKCU\\' + key, '/ve']);
+    if (!r.ok) {
+      backup[key] = null; // 本来就没有 .Current → 还原时把 key 删掉
+      continue;
+    }
+    const m = /(REG_[A-Z_]+)\s+(.*)$/m.exec(r.out);
+    backup[key] = m ? {type: m[1], data: m[2].trim()} : null;
+  }
+  return backup;
+}
+
+function restoreWindowsDeviceSound() {
+  if (process.platform !== 'win32' || !usbSoundBackupFile) return;
+  try {
+    if (!fs.existsSync(usbSoundBackupFile)) return;
+    const backup = JSON.parse(fs.readFileSync(usbSoundBackupFile, 'utf8'));
+    for (const key of WIN_DEVICE_SOUND_KEYS) {
+      const orig = backup[key];
+      if (orig && orig.data) {
+        runReg(['add', 'HKCU\\' + key, '/ve', '/t', orig.type || 'REG_SZ', '/d', orig.data, '/f']);
+      } else {
+        runReg(['delete', 'HKCU\\' + key, '/f']);
+      }
+    }
+    fs.unlinkSync(usbSoundBackupFile);
+  } catch (e) {
+    console.error('restoreWindowsDeviceSound failed:', e.message);
+  }
+}
+
+function setWindowsDeviceSoundMuted(active) {
+  if (process.platform !== 'win32') return {ok: true, skipped: true};
+  try {
+    if (active) {
+      if (!fs.existsSync(usbSoundBackupFile)) {
+        fs.writeFileSync(
+          usbSoundBackupFile,
+          JSON.stringify(captureWindowsDeviceSoundBackup(), null, 2),
+        );
+      }
+      for (const key of WIN_DEVICE_SOUND_KEYS) {
+        runReg(['add', 'HKCU\\' + key, '/ve', '/t', 'REG_SZ', '/d', '', '/f']);
+      }
+      // 让系统立即重读音效方案（失败也无所谓）。
+      try {
+        execFileSync('rundll32', ['user32.dll,UpdatePerUserSystemParameters'], {
+          windowsHide: true,
+          timeout: 3000,
+        });
+      } catch (e) {}
+      return {ok: true, muted: true};
+    }
+    restoreWindowsDeviceSound();
+    return {ok: true, muted: false};
+  } catch (e) {
+    return {ok: false, error: String(e)};
+  }
+}
+
+function setupUsbSoundIpc() {
+  usbSoundBackupFile = path.join(app.getPath('userData'), 'usb-sound-win-backup.json');
+  ipcMain.handle('usb-sound:set-active', (_event, active) => {
+    return setWindowsDeviceSoundMuted(!!active);
+  });
 }
 
 function setupNativeIpc() {
@@ -910,6 +1000,7 @@ app.whenReady()
   .then(() => {
     if (!gotSingleInstanceLock) return;
     setupNativeIpc();
+    setupUsbSoundIpc();
     return createWindow();
   })
   .catch((e) => {
@@ -919,6 +1010,8 @@ app.whenReady()
 
 app.on('before-quit', () => {
   globalCapture.dispose();
+  // 退出时把 Windows 系统提示音还原（提示音只在该功能开启且程序运行时静音）。
+  restoreWindowsDeviceSound();
 });
 
 app.on('window-all-closed', () => app.quit());

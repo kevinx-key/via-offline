@@ -94,6 +94,8 @@ export type Settings = {
   testKeyboardSoundsSettings: TestKeyboardSoundsSettings;
   designDefinitionVersion: DefinitionVersion;
   hostKeyboardLayout: string;
+  /** USB 设备插拔提示音（任意 HID 设备插拔都响；关闭时静音并恢复 Windows 系统音） */
+  usbDeviceSounds: boolean;
 };
 
 export type CommonMenusMap = {

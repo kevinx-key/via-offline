@@ -17,6 +17,8 @@ import {useAppSelector} from 'src/store/hooks';
 import {
   getShowDesignTab,
   getShowConsoleTab,
+  getUsbDeviceSounds,
+  toggleUsbDeviceSounds,
   getShowDesignTabConfirmationNotice,
   getDisableFastRemap,
   getShowSliderValuesMode,
@@ -97,6 +99,7 @@ export const Settings = () => {
   const dispatch = useDispatch();
   const showDesignTab = useAppSelector(getShowDesignTab);
   const showConsoleTab = useAppSelector(getShowConsoleTab);
+  const usbDeviceSounds = useAppSelector(getUsbDeviceSounds);
   const showDesignTabConfirmationNotice = useAppSelector(
     getShowDesignTabConfirmationNotice,
   );
@@ -208,6 +211,15 @@ export const Settings = () => {
                 <AccentSlider
                   onChange={() => dispatch(toggleFastRemap())}
                   isChecked={!disableFastRemap}
+                />
+              </Detail>
+            </ControlRow>
+            <ControlRow>
+              <Label>{t('USB Device Sounds')}</Label>
+              <Detail>
+                <AccentSlider
+                  onChange={() => dispatch(toggleUsbDeviceSounds())}
+                  isChecked={usbDeviceSounds}
                 />
               </Detail>
             </ControlRow>

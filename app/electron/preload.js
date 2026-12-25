@@ -19,6 +19,8 @@ contextBridge.exposeInMainWorld('viaNative', {
   toggleMaximizeWindow: () => ipcRenderer.invoke('window:toggle-maximize'),
   isWindowMaximized: () => ipcRenderer.invoke('window:is-maximized'),
   closeWindow: () => ipcRenderer.invoke('window:close'),
+  setUsbSoundActive: (value) =>
+    ipcRenderer.invoke('usb-sound:set-active', !!value),
   onWindowMaximizedChange: (callback) =>
     subscribe('window:maximized', callback),
   onHidSelectionChanged: (callback) =>

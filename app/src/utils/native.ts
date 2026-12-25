@@ -17,6 +17,9 @@ export type NativeBridge = {
   toggleMaximizeWindow: () => Promise<{ok: boolean; maximized?: boolean}>;
   isWindowMaximized: () => Promise<{ok: boolean; maximized: boolean}>;
   closeWindow: () => Promise<{ok: boolean}>;
+  setUsbSoundActive: (
+    value: boolean,
+  ) => Promise<{ok: boolean; muted?: boolean; skipped?: boolean; error?: string}>;
   onWindowMaximizedChange: (
     callback: (maximized: boolean) => void,
   ) => () => void;
@@ -43,6 +46,14 @@ export const isNativeDesktop = !!nativeBridge?.isElectron;
 
 export const canUseGlobalCapture =
   !!nativeBridge && nativeBridge.platform === 'win32';
+
+/** Electron 桌面版：通知主进程「USB 提示音功能已启用/关闭」，用于给 Windows 系统音静音/还原。 */
+export const setUsbSoundActive = (active: boolean) => {
+  if (!nativeBridge || typeof nativeBridge.setUsbSoundActive !== 'function') {
+    return;
+  }
+  nativeBridge.setUsbSoundActive(!!active).catch(() => undefined);
+};
 
 export const applyUiScale = async (scale: number) => {
   const value = Math.min(1.5, Math.max(0.75, Number(scale) || 1));

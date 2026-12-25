@@ -1,27 +1,30 @@
-import {hasCollection} from './node-hid';
-import {playKeyboardSound} from '../utils/usb-sound';
+import {playKeyboardSound, isUsbSoundEnabled} from '../utils/usb-sound';
 
-const VIA_USAGE_PAGE = 0xff60;
-const VIA_USAGE = 0x61;
+// 任何 HID 设备插拔都响（不做 VIA/Vial 识别）。WebHID 只会报告 HID 设备：
+// 鼠标、普通键盘、手柄都会走到这里；U 盘、网卡、未识别 USB 设备不会出现。
+const DEDUPE_MS = 800;
+const lastAnnouncedAt = new Map<string, number>();
 
-// 只有带 VIA/Vial raw-HID 接口（usage page 0xFF60 / usage 0x61）的设备才当作“键盘”：
-// 鼠标、普通 USB 键盘、U 盘、未识别设备都不在这一层，也不会响。
-const isViaKeyboard = (device: HIDDevice | undefined) =>
-  !!device && hasCollection(device.collections, VIA_USAGE_PAGE, VIA_USAGE);
-
-let lastSoundAt = 0;
-let lastSoundKind = '';
-function announceIfKeyboard(kind: 'plug' | 'unplug', device?: HIDDevice) {
-  if (!isViaKeyboard(device)) {
+function announceHid(kind: 'plug' | 'unplug', device?: HIDDevice) {
+  if (!isUsbSoundEnabled()) {
     return;
   }
-  // Windows 一次插拔可能枚举多次、连发几个事件，800ms 内同类只响一次。
+  // 同一设备（vid:pid）+ 同一方向，800ms 内只响一次：复合设备/多接口会在几毫秒
+  // 内连发多条 connect/disconnect；两个不同设备各自照响。
+  const key = `${kind}:${device?.vendorId ?? '?'}:${device?.productId ?? '?'}`;
   const now = Date.now();
-  if (kind === lastSoundKind && now - lastSoundAt < 800) {
+  const last = lastAnnouncedAt.get(key);
+  if (last !== undefined && now - last < DEDUPE_MS) {
     return;
   }
-  lastSoundKind = kind;
-  lastSoundAt = now;
+  lastAnnouncedAt.set(key, now);
+  if (lastAnnouncedAt.size > 64) {
+    for (const [k, t] of lastAnnouncedAt) {
+      if (now - t > 60000) {
+        lastAnnouncedAt.delete(k);
+      }
+    }
+  }
   playKeyboardSound(kind);
 }
 
@@ -36,6 +39,7 @@ export class usbDetect {
   static startMonitoring() {
     this.shouldMonitor = true;
     if (!this.hasMonitored && navigator.hid) {
+      this.hasMonitored = true;
       navigator.hid.addEventListener('connect', usbDetect.onConnect);
       navigator.hid.addEventListener('disconnect', usbDetect.onDisconnect);
     }
@@ -45,14 +49,14 @@ export class usbDetect {
   }
   private static onConnect = ({device}: HIDConnectionEvent) => {
     console.log('Detected Connection');
-    announceIfKeyboard('plug', device);
+    announceHid('plug', device);
     if (usbDetect.shouldMonitor) {
       usbDetect._listeners.change.forEach((f) => f(device));
     }
   };
   private static onDisconnect = ({device}: HIDConnectionEvent) => {
     console.log('Detected Disconnection');
-    announceIfKeyboard('unplug', device);
+    announceHid('unplug', device);
     if (usbDetect.shouldMonitor) {
       usbDetect._listeners.change.forEach((f) => f(device));
       usbDetect._listeners.remove.forEach((f) => f(device));
