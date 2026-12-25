@@ -44,7 +44,13 @@
    - `src/components/menus/external-links.tsx`：Discord → K-STAR 频道；
      GitHub → 本仓库；星标 → 本项目文档页
 
-7. **未修改**
+7. **USB 插拔提示音**
+   - 新增 `src/utils/usb-sound.ts`：WebAudio 合成插/拔提示音（插入=上行三音 A5-C#6-E6，拔出=下行三音）
+   - `src/shims/usb-detection.ts`：只用带 VIA/Vial raw-HID 接口（usage 0xFF60 / 0x61）的设备才响，
+     其它 HID（普通键盘、鼠标）与无 HID 集合的 USB 设备不响；同类事件 800 ms 去抖
+   - `electron/main.js`：加 `autoplay-policy=no-user-gesture-required`，插上即响不必先点窗口
+
+8. **未修改**
    - VIA 的业务逻辑、键盘定义内容、语言包、快捷键、主题配色（仍为上游 OLIVIA DARK）
 
 ## 版本

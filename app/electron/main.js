@@ -40,6 +40,8 @@ app.commandLine.appendSwitch('disable-domain-reliability');
 app.commandLine.appendSwitch('disable-sync');
 app.commandLine.appendSwitch('no-pings');
 app.commandLine.appendSwitch('dns-prefetch-disable');
+// USB 插拔提示音要在「用户还没点过窗口」时也能响（键盘刚插上就播）。
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 // Every host resolves to NOTFOUND, loopback stays reachable. This makes an
 // accidental network call fail instantly instead of leaving the machine.
 app.commandLine.appendSwitch(
