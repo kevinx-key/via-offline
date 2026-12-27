@@ -178,7 +178,8 @@ const evtToKeyByte = {
   OSRight: basicKeyToByte.KC_RGUI,
   ShiftLeft: basicKeyToByte.KC_LSFT,
   ShiftRight: basicKeyToByte.KC_RSFT,
-  ContextMenu: basicKeyToByte.KC_APP,
+  // 测试键盘那一格放的是 KC_MENU(0x76)，不是 KC_APP(0x65)；映射到 KC_APP 会导致 indexOf=-1 不亮。
+  ContextMenu: basicKeyToByte.KC_MENU,
   Enter: basicKeyToByte.KC_ENT,
   Space: basicKeyToByte.KC_SPC,
   Tab: basicKeyToByte.KC_TAB,
