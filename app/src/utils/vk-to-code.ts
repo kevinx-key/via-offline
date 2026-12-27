@@ -136,6 +136,13 @@ const EXTENDED_SCAN: Record<number, string> = {
 };
 
 const VK: Record<number, string> = {
+  // Windows 低层钩子（WH_KEYBOARD_LL）可能给「分侧 VK」：VK_LSHIFT..VK_RMENU
+  0xa0: 'ShiftLeft',
+  0xa1: 'ShiftRight',
+  0xa2: 'ControlLeft',
+  0xa3: 'ControlRight',
+  0xa4: 'AltLeft',
+  0xa5: 'AltRight',
   0x08: 'Backspace',
   0x09: 'Tab',
   0x0d: 'Enter',
@@ -205,12 +212,19 @@ export function vkToDomCode(
   scan: number,
   extended: boolean,
 ): string {
+  const vkKey = vk & 0xff;
+  const scanKey = scan & 0xff;
   // NumLock / Pause share scan code 0x45 with different meanings.
-  if (vk === 0x90) return 'NumLock';
-  if (vk === 0x13) return 'Pause';
-  const byScan = extended ? EXTENDED_SCAN[scan] : undefined;
+  if (vkKey === 0x90) return 'NumLock';
+  if (vkKey === 0x13) return 'Pause';
+  // 先按 extended 表查；查不到再回落到普通 scan 表（有些键盘/驱动会把右 Shift
+  // 标成 extended，或者 scan 带 E0 高位），最后才用 VK 表（含 0xA0–0xA5 分侧 VK）。
+  if (extended) {
+    const byExt = EXTENDED_SCAN[scanKey];
+    if (byExt) return byExt;
+  }
+  const byScan = SCAN[scanKey];
   if (byScan) return byScan;
-  if (!extended && SCAN[scan]) return SCAN[scan];
-  if (VK[vk]) return VK[vk];
+  if (VK[vkKey]) return VK[vkKey];
   return '';
 }

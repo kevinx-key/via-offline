@@ -1,4 +1,4 @@
-import {useEffect, useRef} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import styled from 'styled-components';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {
@@ -15,6 +15,7 @@ import {
   setGlobalCaptureError,
 } from 'src/store/settingsSlice';
 import {canUseGlobalCapture, nativeBridge} from 'src/utils/native';
+import {vkToDomCode} from 'src/utils/vk-to-code';
 import {useTranslation} from 'react-i18next';
 
 const Panel = styled.div<{$active: boolean}>`
@@ -118,6 +119,20 @@ export const GlobalCapturePanel = () => {
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
 
+  // 捕获时显示最近一个原始事件（vk/scan/ext → 映射结果），用来排查「某键测不到」。
+  const [lastKey, setLastKey] = useState<string | null>(null);
+  useEffect(() => {
+    if (!enabled || !nativeBridge) return;
+    return nativeBridge.onGlobalKey((e) => {
+      const code = vkToDomCode(e.vk, e.scan, e.extended) || '??';
+      setLastKey(
+        `vk=${e.vk} scan=${e.scan} ext=${
+          e.extended ? 1 : 0
+        } → ${code} (${e.type})`,
+      );
+    });
+  }, [enabled]);
+
   const stop = async () => {
     try {
       await nativeBridge?.stopGlobalCapture();
@@ -210,6 +225,16 @@ export const GlobalCapturePanel = () => {
               )
             : t('Windows desktop only. The browser and macOS/Linux builds keep using in-window keys.')}
         </Hint>
+        {enabled && lastKey && (
+          <Hint
+            style={{
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+              opacity: 0.8,
+            }}
+          >
+            {lastKey}
+          </Hint>
+        )}
         {error && <ErrorText>{error}</ErrorText>}
       </Text>
       <Action
