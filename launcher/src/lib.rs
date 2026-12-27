@@ -16,4 +16,5 @@
 pub mod archive;
 pub mod pack;
 pub mod run;
+pub mod shortcut;
 pub mod splash;

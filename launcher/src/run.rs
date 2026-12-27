@@ -55,6 +55,9 @@ pub fn run() -> Result<(), String> {
         ));
     }
 
+    // 首次运行设置：开始菜单里留好入口；第一次运行时问一次是否建桌面快捷方式。
+    crate::shortcut::ensure(&exe, &root);
+
     let spawned = Instant::now();
     Command::new(&app)
         .args(env::args_os().skip(1))
