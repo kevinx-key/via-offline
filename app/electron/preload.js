@@ -31,4 +31,9 @@ contextBridge.exposeInMainWorld('viaNative', {
     subscribe('global-capture:ended', callback),
   onGlobalCaptureReady: (callback) =>
     subscribe('global-capture:ready', callback),
+
+  // 软件更新
+  getAppInfo: () => ipcRenderer.invoke('update:state'),
+  checkForUpdate: () => ipcRenderer.invoke('update:check-interactive'),
+  onUpdateProgress: (callback) => subscribe('update:progress', callback),
 });

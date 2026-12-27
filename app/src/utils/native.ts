@@ -6,6 +6,32 @@ export type GlobalKeyEvent = {
   time: number;
 };
 
+export type UpdateInfo = {
+  version: string;
+  url: string;
+  sha256: string;
+  size: number;
+  notes: string;
+  page: string;
+};
+
+export type UpdateProgress =
+  | {phase: 'downloading'; received: number; total: number}
+  | {phase: 'verifying' | 'restarting'}
+  | {phase: 'error'; error: string};
+
+export type UpdateCheckResult = {
+  ok: boolean;
+  current: string;
+  available: boolean;
+  latest?: UpdateInfo;
+  error?: string;
+  action?: 'update' | 'later' | 'skip' | null;
+  install?: {ok: boolean; error?: string} | null;
+  silent?: boolean;
+  skipped?: boolean;
+};
+
 export type NativeBridge = {
   isElectron: boolean;
   platform: string;
@@ -31,6 +57,13 @@ export type NativeBridge = {
     callback: (payload: {error?: string | null}) => void,
   ) => () => void;
   onGlobalCaptureReady: (callback: (payload: unknown) => void) => () => void;
+  getAppInfo: () => Promise<{
+    skippedVersion: string;
+    launcherPath: string;
+    appVersion: string;
+  }>;
+  checkForUpdate: () => Promise<UpdateCheckResult>;
+  onUpdateProgress: (callback: (payload: UpdateProgress) => void) => () => void;
 };
 
 declare global {
@@ -46,6 +79,10 @@ export const isNativeDesktop = !!nativeBridge?.isElectron;
 
 export const canUseGlobalCapture =
   !!nativeBridge && nativeBridge.platform === 'win32';
+
+/** 桌面版（Electron）才有软件更新能力 */
+export const canCheckForUpdates =
+  !!nativeBridge && typeof nativeBridge.checkForUpdate === 'function';
 
 /** Electron 桌面版：通知主进程「USB 提示音功能已启用/关闭」，用于给 Windows 系统音静音/还原。 */
 export const setUsbSoundActive = (active: boolean) => {

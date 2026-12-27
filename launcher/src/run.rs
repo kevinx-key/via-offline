@@ -63,6 +63,7 @@ pub fn run() -> Result<(), String> {
         .args(env::args_os().skip(1))
         .current_dir(&cache)
         .env("PORTABLE_EXECUTABLE_DIR", &root)
+        .env("VIA_LAUNCHER_EXE", &exe)
         .spawn()
         .map_err(|e| format!("cannot start {}: {e}", app.display()))?;
 

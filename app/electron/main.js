@@ -29,6 +29,7 @@ const {createStaticServer} = require(
   fs.existsSync(path.join(__dirname, 'server.js')) ? './server' : '../server',
 );
 const {GlobalCapture} = require('./global-capture');
+const updater = require('./updater');
 const APP_START = Date.now();
 
 // --- keep the Chromium side from reaching the network at all --------------
@@ -645,6 +646,13 @@ async function createWindow() {
     await ses.clearCache();
   }
   await win.loadURL(origin + (process.env.VIA_SMOKE_ROUTE || '/'));
+  // 启动后静默检查更新（有新版且没被跳过才弹窗；网络失败静默忽略）。
+  if (!smokeTest && process.env.VIA_DISABLE_UPDATE !== '1') {
+    setTimeout(() => {
+      if (win.isDestroyed()) return;
+      updater.runAutoCheck(win).catch((e) => console.warn('update auto-check failed:', e.message));
+    }, 4000);
+  }
 
   // Keyboard diagnostic: write down every HID device the renderer can see and
   // whether a bundled definition exists for it. Used by 诊断-键盘.cmd.
@@ -1001,6 +1009,7 @@ app.whenReady()
     if (!gotSingleInstanceLock) return;
     setupNativeIpc();
     setupUsbSoundIpc();
+    updater.setupUpdateIpc(ipcMain);
     return createWindow();
   })
   .catch((e) => {

@@ -20,6 +20,7 @@ cp -f package.json.web.bak package.json
 
 echo "[$(ts)] === 2. 组装 electron shell ==="
 cp electron/main.js electron/preload.js electron/global-capture.js \
+   electron/updater.js electron/update-core.js \
    electron/hid-picker.html electron/hid-picker-preload.js electron/keyhook.bin .
 echo "  keyhook.bin: $(ls -l electron/keyhook.bin | awk '{print $5}') 字节  sha256=$(shasum -a 256 electron/keyhook.bin | cut -c1-16)"
 cp -f ../packaging/icon.ico .

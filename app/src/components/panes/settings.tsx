@@ -12,6 +12,8 @@ import {
   SpanOverflowCell,
 } from './grid';
 import {AccentSlider} from '../inputs/accent-slider';
+import {AccentButton} from '../inputs/accent-button';
+import {nativeBridge, canCheckForUpdates} from 'src/utils/native';
 import {useDispatch} from 'react-redux';
 import {useAppSelector} from 'src/store/hooks';
 import {
@@ -66,6 +68,18 @@ const SettingsErrorMessage = styled(ErrorMessage)`
   font-size: 12px;
 `;
 
+const UpdateBox = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+`;
+
+const UpdateStatusText = styled.span`
+  font-size: 12px;
+  color: var(--color_label);
+`;
+
 const ThemeButtons = styled.div`
   display: flex;
   gap: 4px;
@@ -113,6 +127,60 @@ export const Settings = () => {
 
   const [showDiagnostics, setShowDiagnostics] = useState(false);
   const [showDesignTabNotice, setShowDesignTabNotice] = useState(false);
+  const [currentVersion, setCurrentVersion] = useState('');
+  const [updateStatus, setUpdateStatus] = useState('');
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+
+  useEffect(() => {
+    if (!canCheckForUpdates || !nativeBridge) return;
+    nativeBridge
+      .getAppInfo()
+      .then((info) => {
+        if (info && info.appVersion) setCurrentVersion(info.appVersion);
+      })
+      .catch(() => undefined);
+    if (typeof nativeBridge.onUpdateProgress !== 'function') return undefined;
+    return nativeBridge.onUpdateProgress((p) => {
+      if (p.phase === 'downloading') {
+        const pct = p.total > 0 ? Math.floor((p.received / p.total) * 100) : null;
+        setUpdateStatus(
+          pct === null ? '正在下载更新…' : `正在下载更新… ${pct}%`,
+        );
+      } else if (p.phase === 'verifying') {
+        setUpdateStatus('正在校验安装包…');
+      } else if (p.phase === 'restarting') {
+        setUpdateStatus('正在重启以完成更新…');
+      } else if (p.phase === 'error') {
+        setUpdateStatus(`更新失败：${(p as any).error || ''}`);
+      }
+    });
+  }, []);
+
+  const handleCheckUpdate = async () => {
+    if (!nativeBridge || checkingUpdate) return;
+    setCheckingUpdate(true);
+    setUpdateStatus(t('Checking for updates...'));
+    try {
+      const res = await nativeBridge.checkForUpdate();
+      if (!res.ok) {
+        setUpdateStatus(`${t('Update failed')}: ${res.error || ''}`);
+      } else if (res.action === 'update' && res.install && res.install.ok) {
+        setUpdateStatus(t('Restarting...'));
+      } else if (res.action === 'update') {
+        setUpdateStatus(
+          `${t('Update failed')}: ${(res.install && res.install.error) || ''}`,
+        );
+      } else if (res.available) {
+        setUpdateStatus(`${t('New version available')} v${res.latest?.version || ''}`);
+      } else {
+        setUpdateStatus(t('Up to date'));
+      }
+    } catch (e: any) {
+      setUpdateStatus(`${t('Update failed')}: ${e?.message || e}`);
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
 
   useEffect(() => {
     if (showDesignTabConfirmationNotice) {
@@ -291,6 +359,23 @@ export const Settings = () => {
                 />
               </Detail>
             </ControlRow>
+            {canCheckForUpdates ? (
+              <ControlRow>
+                <Label>{t('Software Update')}</Label>
+                <Detail>
+                  <UpdateBox>
+                    {currentVersion ? <span>v{currentVersion}</span> : null}
+                    <AccentButton
+                      disabled={checkingUpdate}
+                      onClick={handleCheckUpdate}
+                    >
+                      {t('Check for Updates')}
+                    </AccentButton>
+                    <UpdateStatusText>{updateStatus}</UpdateStatusText>
+                  </UpdateBox>
+                </Detail>
+              </ControlRow>
+            ) : null}
             <ControlRow>
               <Label>{t('Show Diagnostic Information')}</Label>
 

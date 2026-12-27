@@ -21,6 +21,8 @@ files:
   - server.js
   - preload.js
   - global-capture.js
+  - updater.js
+  - update-core.js
   - hid-picker.html
   - hid-picker-preload.js
   - keyhook.bin

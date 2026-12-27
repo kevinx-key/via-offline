@@ -407,5 +407,12 @@
   "Could not start global capture": "无法启动全局拦截",
   "VIA offline (unofficial)": "VIA 离线版（非官方）",
   "Load definition": "加载键盘定义",
-  "USB Device Sounds": "USB 设备插拔提示音（插入=清脆三连叮 / 拔出=低沉下滑）"
+  "USB Device Sounds": "USB 设备插拔提示音（插入=清脆三连叮 / 拔出=低沉下滑）",
+  "Software Update": "软件更新",
+  "Check for Updates": "检查更新",
+  "Checking for updates...": "正在检查更新…",
+  "Up to date": "已是最新版本",
+  "New version available": "发现新版本",
+  "Update failed": "更新失败",
+  "Restarting...": "正在重启以完成更新…"
 }
